@@ -72,35 +72,35 @@ finally:
 
 There follows a summary of dp_sockets.py classes and methods.  For full details, see the docstrings in dp_sockets.py.
 
-class ServerSocket(recv_buflen=1024, diag=0)    - Server socket inherits from DPSocket
-    Methods:
-        connect(ip_addr, port=42424)    - As a server, listen for a client socket conenction on a given port
-        add_action(op, action):         - Add an action to be handled by the server
-        main_loop(ip_addr, port=42424)  - Server main loop - connect, then handle actions requested by client, then disconnect
+    class ServerSocket(recv_buflen=1024, diag=0)    - Server socket inherits from DPSocket
+        Methods:
+            connect(ip_addr, port=42424)    - As a server, listen for a client socket conenction on a given port
+            add_action(op, action):         - Add an action to be handled by the server
+            main_loop(ip_addr, port=42424)  - Server main loop - connect, then handle actions requested by client, then disconnect
 
-class ClientSocket(recv_buflen=1024, diag=0)    - Client socket inherits from DPSocket
-    Methods:
-        connect(ip_addr, port=42424)    - Connect to a remote server
-        start_action(op, param=None)    - Send a command to the server
-        end_action(self)                - Wait for server resonse
-        do_action(op, param=None)       - Send a command and wait for a server response
-                                          (combines start_action and end_action)
+    class ClientSocket(recv_buflen=1024, diag=0)    - Client socket inherits from DPSocket
+        Methods:
+            connect(ip_addr, port=42424)    - Connect to a remote server
+            start_action(op, param=None)    - Send a command to the server
+            end_action(self)                - Wait for server resonse
+            do_action(op, param=None)       - Send a command and wait for a server response
+                                            (combines start_action and end_action)
 
-class DPSocket(recv_buflen=1024, diag=0)    - Base class for client and server sockets
-    Methods:
-        ensure_wifi()                   - Ensure WiFi connection on Pico, or any network on Pi
-        disconnect()                    - Disconnect any current socket connection
-    Lower-level methods:
-        wait_string(maxlen = 0)         - Wait for a utf-8 string, with a zero delimiter
-        wait_bytes(data_length)         - Wait for a specified amount of binary data
-        wait_file(fname, data_length, buflen = 1024)    - Wait for a specified amount of binary data and write to a file
-        send_string(string)             - Send a utf-8 string followed by a zero delimiter
-        send_bytes(bytes)               - Send a byte stream
-        send_file(fname, size=-1, bufsize=1024) - Send a file
+    class DPSocket(recv_buflen=1024, diag=0)    - Base class for client and server sockets
+        Methods:
+            ensure_wifi()                   - Ensure WiFi connection on Pico, or any network on Pi
+            disconnect()                    - Disconnect any current socket connection
+        Lower-level methods:
+            wait_string(maxlen = 0)         - Wait for a utf-8 string, with a zero delimiter
+            wait_bytes(data_length)         - Wait for a specified amount of binary data
+            wait_file(fname, data_length, buflen = 1024)    - Wait for a specified amount of binary data and write to a file
+            send_string(string)             - Send a utf-8 string followed by a zero delimiter
+            send_bytes(bytes)               - Send a byte stream
+            send_file(fname, size=-1, bufsize=1024) - Send a file
 
-class DisconnectionError(Exception) - Special error for unexpeced disconnection
+    class DisconnectionError(Exception) - Special error for unexpeced disconnection
 
-class ServerError(Exception)        - General purpose error for something gone wrong on the server
+    class ServerError(Exception)        - General purpose error for something gone wrong on the server
 
 ## Authors
 
