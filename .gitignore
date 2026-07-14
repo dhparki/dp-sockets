@@ -1,0 +1,7 @@
+# .gitignore for dp_sockets
+
+# Python
+__pycache__/
+
+# Local settings
+settings.json
