@@ -1,4 +1,7 @@
-""" Simple sockets V0.3 for Pi or Pico W, DaveP June-July 26
+""" Simple sockets V0.5 for Pi or Pico W, DaveP June-Nov 26
+    V0.3 First GitHub release July 26
+    V0.4 Added available networks Oct 26
+    V0.5 Added asynch option and optional cleanup Nov 26
     Mostly by Dave Parkinson, dhparki@outlook.com
     See inline credits for various borrowings
 """
@@ -29,6 +32,10 @@ class DPSocket():
         self.diag = diag
         self.recv_buflen = recv_buflen  # For calls to socket recv
         self.data_buffer = bytearray()  # Need to buffer incoming bytes
+
+    def cleanup(self):
+        """ DPSocket optional cleanup """
+        self.disconnect()
 
     def ensure_wifi(self):
         """Ensure WiFi connection on Pico, or any network on Pi
@@ -63,6 +70,10 @@ class DPSocket():
                     while not (ip := get_ip_addr(wlan)):
                         if wlan.status() in {network.STAT_WRONG_PASSWORD, network.STAT_NO_AP_FOUND, network.STAT_CONNECT_FAIL}:
                             print('\nConnection failed - check ssid and password.  Try again, or ^C to quit.')
+                            print('Available networks:',end=' ')
+                            for s in wlan.scan():
+                                print(s[0].decode('utf-8'), end=' ')
+                            print()
                             break
                         sleep(1)
                         print('.', end='')
@@ -267,14 +278,16 @@ class ServerSocket(DPSocket):
         self.data_buffer = bytearray()          # Reinit the receive buffer for a new connection
         server.close()                          # Don't need this one any more
 
-    def add_action(self, op, action):
+    def add_action(self, op, action, asynch=False):
         """Add an action to be handled by the server
         
         Parameters
             op (str)   - The op-code for this action - e.g. "echo"
             action     - The function to call to handle the action.  
                          The function will be called with one parameter, which is typically a list or dictionary.
-                         It should return something to return to the client, again typically a list or dictionary.
+                         It should return something to return to the client, again typically a list or dictionary,
+                         unless asynch=True
+            asynch     - Don't return anything to the server
         Example
             def do_echo(params):
                 print('performing echo', params)
@@ -285,9 +298,9 @@ class ServerSocket(DPSocket):
             RuntimeError
 
         """
-        if any(e[0] == op for e in self.action_list):
+        if any(e['op'] == op for e in self.action_list):
             raise RuntimeError('Duplicate in action list')
-        self.action_list.append([op, action])
+        self.action_list.append({'op': op, 'action': action, 'asynch': asynch})
 
     def main_loop(self, ip_addr, port=42424):
         """Server main loop - connect, then handle actions requested by client, then disconnect
@@ -322,13 +335,15 @@ class ServerSocket(DPSocket):
                     else:
                         found = False
                         for action in self.action_list:
-                            if action[0] == op:
+                            if action['op'] == op:
                                 found = True
                                 try:
-                                    retval = action[1](js[1])
-                                    self.send_string(json.dumps(('ok', retval))) 
+                                    retval = action['action'](js[1])
+                                    if not action['asynch']:
+                                        self.send_string(json.dumps(('ok', retval))) 
                                 except Exception as e:
-                                    self.send_string(json.dumps(('error', str(e))))
+                                    if not action['asynch']:
+                                        self.send_string(json.dumps(('error', str(e))))
                         if not found:
                             self.send_string(json.dumps(('error', f'Bad op-code {op}')))
             finally:
@@ -459,7 +474,7 @@ def client_main():
         cs.disconnect()
 
 if __name__== "__main__":
-    # Run server test on "python dp_sockets_py server", else client test
+    # Run server test on "python dp_sockets.py server", else client test
     if len(sys.argv) > 1 and sys.argv[1].lower() == 'server':
         server_main() 
     else: 

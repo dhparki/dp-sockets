@@ -75,7 +75,7 @@ There follows a summary of dp_sockets.py classes and methods.  For full details,
     class ServerSocket(recv_buflen=1024, diag=0)    - Server socket inherits from DPSocket
         Methods:
             connect(ip_addr, port=42424)    - As a server, listen for a client socket conenction on a given port
-            add_action(op, action):         - Add an action to be handled by the server
+            add_action(op, action, asynch=False)    - Add an action to be handled by the server
             main_loop(ip_addr, port=42424)  - Server main loop - connect, then handle actions requested by client, then disconnect
 
     class ClientSocket(recv_buflen=1024, diag=0)    - Client socket inherits from DPSocket
@@ -88,6 +88,7 @@ There follows a summary of dp_sockets.py classes and methods.  For full details,
 
     class DPSocket(recv_buflen=1024, diag=0)    - Base class for client and server sockets
         Methods:
+            cleanup()                       - Optional cleanup before exit - replaces __del__
             ensure_wifi()                   - Ensure WiFi connection on Pico, or any network on Pi
             disconnect()                    - Disconnect any current socket connection
         Lower-level methods:
@@ -109,8 +110,9 @@ See credits in code for various borrowings
 
 ## Version History
 
-* 0.3
-    * First public release on GitHub
+    V0.3 First GitHub release July 26
+    V0.4 Added available networks Oct 26
+    V0.5 Added asynch option and optional cleanup Nov 26
 
 ## License
 

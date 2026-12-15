@@ -1,7 +1,9 @@
-""" Phantom File Flinger Client for Raspberry Pi V0.3, DaveP June-July 26 
+""" Phantom File Flinger Client for Raspberry Pi V0.4, DaveP June-Nov 26 
+    V0.3 First GitHub release July 26
+    V0.4 Split OurSettings class into our_settings.py Nov 26
     Dave Parkinson, dhparki@outlook.com
     WARNING - Demo program, insecure and potentially dangerous!
-    Requires dp_sockets.py and our_utils.py 
+    Requires dp_sockets.py, our_settings.py and our_utils.py 
 """
 
 import sys
@@ -10,38 +12,19 @@ if sys.implementation.name == 'micropython':
     print('Sorry, client program needs a GUI, so for Pi only!')
     sys.exit()
 
-import os, stat, re, json
+import os, stat, re
 from PyQt5.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, QHBoxLayout, QGridLayout, QScrollArea,
-                             QPushButton, QLabel, QLineEdit, QFileDialog, QMessageBox )
+                             QPushButton, QLabel, QLineEdit, QFileDialog, QMessageBox)
 from PyQt5.QtCore import QRegularExpression
 from PyQt5.QtGui import QFont, QRegularExpressionValidator
 from our_utils import stfu
 from time import time
 from dp_sockets import ClientSocket, ServerError, DisconnectionError
+from our_settings import OurSettings
 
 START_WIDTH = 1000
 START_HEIGHT = 500
 
-class OurSettings():
-    """Our simple settings class"""    
-    def __init__(self, defaults, fname=''):
-        self._fname = fname if fname else os.path.dirname(__file__)+'/settings.json'
-        try:
-            with open(self._fname, "r") as f: 
-                self._settings = json.load(f)
-        except:
-            self._settings = defaults
-
-    def get_settings(self):
-        """Return a copy of current settings"""
-        return self._settings.copy()
-    
-    def put_settings(self, settings):
-        """Update settings and write back if necessary"""
-        if settings != self._settings:
-            self._settings = settings.copy()
-            with open(self._fname, "w") as f:
-                json.dump(self._settings, f)
 
 class PFFMainWindow(QMainWindow):
 
@@ -191,7 +174,7 @@ class PFFMainWindow(QMainWindow):
             self.show_error(f"Target {target_root} does not appear to be a valid full path.")
             return
 
-        # This seems like a good point to save settigns
+        # This seems like a good point to save settings
         self.oursettings.put_settings({'ip_address': ip_addr, 
                                        'source_path': source_root, 
                                        'target_path': target_root})
@@ -222,7 +205,7 @@ class PFFMainWindow(QMainWindow):
         except RuntimeError as e:
             self.show_error(f'Runtime error: {e}')
         finally:
-            self.client.disconnect()
+            self.client.cleanup()
             self.copy_in_progress = False
             self.enable_gui(True)
 
